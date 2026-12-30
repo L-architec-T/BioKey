@@ -116,6 +116,7 @@ void ServiceInstaller::Install() {
     result = Shell::RunCommand(fmt::format("ufw allow {}/udp", settings.pairingDiscoveryPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw allow {}/tcp", settings.pairingServerPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw allow {}/tcp", settings.unlockServerPort)).exitCode == 0 &&
+             Shell::RunCommand(fmt::format("ufw allow {}/udp", settings.unlockServerPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw allow {}/udp", settings.lockListenPort)).exitCode == 0;
     if(!result)
       m_Logger(I18n::Get("error_firewall_rule_add", "ufw"));
@@ -126,6 +127,7 @@ void ServiceInstaller::Install() {
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --add-port={}/udp --permanent", settings.pairingDiscoveryPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --add-port={}/tcp --permanent", settings.pairingServerPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --add-port={}/tcp --permanent", settings.unlockServerPort)).exitCode == 0 &&
+        Shell::RunCommand(fmt::format("firewall-cmd --zone=public --add-port={}/udp --permanent", settings.unlockServerPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --add-port={}/udp --permanent", settings.lockListenPort)).exitCode == 0 &&
         Shell::RunCommand("firewall-cmd --reload").exitCode == 0;
     if(!result)
@@ -199,6 +201,7 @@ void ServiceInstaller::Uninstall() {
     result = Shell::RunCommand(fmt::format("ufw delete allow {}/udp", settings.pairingDiscoveryPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw delete allow {}/tcp", settings.pairingServerPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw delete allow {}/tcp", settings.unlockServerPort)).exitCode == 0 &&
+             Shell::RunCommand(fmt::format("ufw delete allow {}/udp", settings.unlockServerPort)).exitCode == 0 &&
              Shell::RunCommand(fmt::format("ufw delete allow {}/udp", settings.lockListenPort)).exitCode == 0;
     if(!result)
       m_Logger(I18n::Get("error_firewall_rule_remove", "ufw"));
@@ -209,6 +212,7 @@ void ServiceInstaller::Uninstall() {
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --remove-port={}/udp --permanent", settings.pairingDiscoveryPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --remove-port={}/tcp --permanent", settings.pairingServerPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --remove-port={}/tcp --permanent", settings.unlockServerPort)).exitCode == 0 &&
+        Shell::RunCommand(fmt::format("firewall-cmd --zone=public --remove-port={}/udp --permanent", settings.unlockServerPort)).exitCode == 0 &&
         Shell::RunCommand(fmt::format("firewall-cmd --zone=public --remove-port={}/udp --permanent", settings.lockListenPort)).exitCode == 0 &&
         Shell::RunCommand("firewall-cmd --reload").exitCode == 0;
     if(!result)

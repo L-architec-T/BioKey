@@ -60,6 +60,8 @@ import org.pcbu.libreclient.unlock.AuthProgram
 import org.pcbu.libreclient.unlock.BlePresenceAdvertiser
 import org.pcbu.libreclient.unlock.BlePresenceBeacon
 import org.pcbu.libreclient.unlock.LockBroadcastSender
+import org.pcbu.libreclient.unlock.UnlockCastConnector
+import org.pcbu.libreclient.unlock.UnlockSession
 import org.pcbu.libreclient.unlock.UnlockSessionError
 import org.pcbu.libreclient.unlock.UnlockTcpSession
 import org.pcbu.libreclient.unlock.UnlockUdpListener
@@ -544,14 +546,32 @@ class UnlockForegroundService : Service() {
         return recentWakeIds.putIfAbsent(broadcast.wakeId, now) != null
     }
 
+    /**
+     * Direct connection first. Some routers silently stop passing anything between two Wi-Fi
+     * devices while broadcasts still get through (the wake itself just did): the same exchange then
+     * goes by multicast. Last, a patient direct attempt, for a slow Wi-Fi or a PC too old for that.
+     */
+    private fun openSession(device: PairedDeviceEntity, broadcast: UdpBroadcast, encKey: String): UnlockSession {
+        try {
+            return UnlockTcpSession.connect(broadcast.pcbuIP, broadcast.pcbuPort, device.deviceId, encKey, QUICK_CONNECT_TIMEOUT_MS)
+        } catch (e: UnlockSessionError.Network) {
+            Log.w(TAG, "No direct connection to the PC, trying by multicast", e)
+        }
+        try {
+            return UnlockCastConnector.open(this, broadcast.pcbuPort, device.deviceId, encKey, CAST_TIMEOUT_MS)
+                .also { Log.i(TAG, "Unlock request received by multicast") }
+        } catch (e: UnlockSessionError.Network) {
+            Log.w(TAG, "No answer by multicast either", e)
+        }
+        return UnlockTcpSession.connect(broadcast.pcbuIP, broadcast.pcbuPort, device.deviceId, encKey)
+    }
+
     private suspend fun handleChallenge(device: PairedDeviceEntity, broadcast: UdpBroadcast) {
         Log.d(TAG, "handleChallenge: connecting to ${broadcast.pcbuIP}:${broadcast.pcbuPort} for device ${device.deviceId}") // TEMP diagnostic (2026-08-22)
         val encKey = secrets.readEncKey(device.deviceId) ?: return
 
         val session = try {
-            withContext(Dispatchers.IO) {
-                UnlockTcpSession.connect(broadcast.pcbuIP, broadcast.pcbuPort, device.deviceId, encKey)
-            }
+            withContext(Dispatchers.IO) { openSession(device, broadcast, encKey) }
         } catch (e: UnlockSessionError.Network) {
             // TEMP diagnostic (2026-08-22): desktop's module.log shows every recent attempt
             // dying at "Reading packet header failed" (read() == 0, i.e. this phone closed the
@@ -631,7 +651,7 @@ class UnlockForegroundService : Service() {
                     if (passwordKey != null) {
                         Log.d(TAG, "calling respondSuccess()") // TEMP diagnostic (2026-08-22)
                         it.respondSuccess(challenge.unlockToken, passwordKey)
-                        Log.d(TAG, "respondSuccess() returned normally; pendingBytesAvailable=${it.pendingBytesAvailable()}") // TEMP diagnostic (2026-08-22)
+                        Log.d(TAG, "respondSuccess() returned normally") // TEMP diagnostic (2026-08-22)
                         preferences.incrementUnlockSuccess()
                     } else {
                         Log.w(TAG, "no passwordKey stored for device ${device.deviceId}; responding APP_ERROR") // TEMP diagnostic (2026-08-22)
@@ -846,6 +866,8 @@ class UnlockForegroundService : Service() {
         private const val PRESENCE_INTERVAL_MS = 10_000L
         private const val BLE_ROTATE_MS = 2_000L
         private const val BLE_DISARM_DURATION_MS = 8_000L
+        private const val QUICK_CONNECT_TIMEOUT_MS = 2_000
+        private const val CAST_TIMEOUT_MS = 6_000L
         private const val PERIODIC_REBIND_INTERVAL_MS = 3 * 60_000L
         private const val EXTRA_REMOTE_WAKE_BROADCAST = "remoteWakeBroadcast"
         private const val EXTRA_REQUEST_ID = "requestId"

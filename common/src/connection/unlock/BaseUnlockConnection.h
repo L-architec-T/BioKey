@@ -32,13 +32,14 @@ public:
 
   PairedDevice GetDevice();
   PacketUnlockResponseData GetResponseData();
-  [[nodiscard]] bool HasClient() const;
+  [[nodiscard]] virtual bool HasClient() const;
 
   void SetUnlockInfo(const std::string &authUser, const std::string &authProgram);
   UnlockState PollResult();
 
 protected:
   void PerformAuthFlow(SOCKET socket, bool needsDeviceID = false);
+  static UnlockState GetResponseErrorState(const std::string &error);
 
 private:
   void OnPacketReceived(SOCKET socket, Packet &packet);

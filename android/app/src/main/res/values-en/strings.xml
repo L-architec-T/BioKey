@@ -18,6 +18,14 @@
     <string name="device_detail_delete_confirm_title">Delete this device?</string>
     <string name="device_detail_delete_confirm_body">This only removes the pairing on this phone. The PCBU protocol has no \"unpair\" message, so remember to also remove this device on the PC side if needed.</string>
 
+    <string name="pc_install_title">Install BioKey on a PC</string>
+    <string name="pc_install_step_open">1. On the PC, open this address</string>
+    <string name="pc_install_page_hint">The page offers the file for Windows, Linux or Mac.</string>
+    <string name="pc_install_send">Send the link</string>
+    <string name="pc_install_copy">Copy the link</string>
+    <string name="pc_install_copied">Link copied</string>
+    <string name="pc_install_step_pair">2. Once BioKey is installed</string>
+    <string name="pc_install_pair_hint">In BioKey on the PC, install the service module, then choose “Pair device”.</string>
     <string name="pairing_scan_title">Pair a PC</string>
     <string name="pairing_scan_instructions">Scan the QR code shown by BioKey on your computer (Pair button).</string>
     <string name="pairing_scan_button">Scan pairing QR</string>

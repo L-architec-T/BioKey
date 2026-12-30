@@ -3,6 +3,7 @@ package org.pcbu.libreclient.ui.devices
 import org.pcbu.libreclient.storage.db.displayName
 
 import org.pcbu.libreclient.premium.PremiumStar
+import org.pcbu.libreclient.ui.components.PillButton
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,7 @@ fun DeviceListScreen(
     preferencesStore: PreferencesStore,
     onDeviceClick: (String) -> Unit,
     onAddDeviceClick: () -> Unit,
+    onInstallPcClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val devices by pairingRepository.observeDevices().collectAsState(initial = emptyList())
@@ -106,12 +108,14 @@ fun DeviceListScreen(
             if (devices.isEmpty()) {
                 item {
                     GlassCard(Modifier.fillMaxWidth()) {
-                        Text(
-                            stringResource(R.string.devices_empty),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(16.dp),
-                        )
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                stringResource(R.string.devices_empty),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = TextSecondary,
+                            )
+                            PillButton(stringResource(R.string.pc_install_title), onInstallPcClick, Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }

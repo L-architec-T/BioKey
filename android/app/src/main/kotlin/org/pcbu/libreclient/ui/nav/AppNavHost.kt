@@ -16,6 +16,7 @@ import org.pcbu.libreclient.ui.devices.DeviceDetailScreen
 import org.pcbu.libreclient.ui.devices.MacroEditorScreen
 import org.pcbu.libreclient.ui.onboarding.OnboardingScreen
 import org.pcbu.libreclient.ui.pairing.PairingScanScreen
+import org.pcbu.libreclient.ui.pairing.PcInstallScreen
 import org.pcbu.libreclient.ui.home.HomeShell
 
 private const val ROUTE_GATE = "gate"
@@ -24,6 +25,7 @@ private const val ROUTE_DEVICES = "devices"
 private const val ROUTE_DEVICE_DETAIL = "devices/{deviceId}"
 private const val ROUTE_DEVICE_MACRO = "devices/{deviceId}/macro"
 private const val ROUTE_PAIRING = "pairing"
+private const val ROUTE_PC_INSTALL = "pc-install"
 
 @Composable
 fun AppNavHost(pairingRepository: PairingRepository, preferencesStore: PreferencesStore) {
@@ -45,6 +47,7 @@ fun AppNavHost(pairingRepository: PairingRepository, preferencesStore: Preferenc
                 preferencesStore = preferencesStore,
                 onDeviceClick = { deviceId -> navController.navigate("devices/$deviceId") },
                 onAddDeviceClick = { navController.navigate(ROUTE_PAIRING) },
+                onInstallPcClick = { navController.navigate(ROUTE_PC_INSTALL) },
             )
         }
         composable(ROUTE_DEVICE_DETAIL) { backStackEntry ->
@@ -69,6 +72,13 @@ fun AppNavHost(pairingRepository: PairingRepository, preferencesStore: Preferenc
             PairingScanScreen(
                 pairingRepository = pairingRepository,
                 onPaired = { navController.popBackStack() },
+                onInstallPc = { navController.navigate(ROUTE_PC_INSTALL) { popUpTo(ROUTE_DEVICES) } },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(ROUTE_PC_INSTALL) {
+            PcInstallScreen(
+                onInstalled = { navController.navigate(ROUTE_PAIRING) { popUpTo(ROUTE_DEVICES) } },
                 onBack = { navController.popBackStack() },
             )
         }

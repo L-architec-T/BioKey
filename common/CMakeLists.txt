@@ -91,6 +91,8 @@ add_library(pcbu_common
         src/connection/unlock/servers/BTUnlockServer.h
         src/connection/unlock/servers/TCPUnlockServer.cpp
         src/connection/unlock/servers/TCPUnlockServer.h
+        src/connection/unlock/servers/UnlockCast.cpp
+        src/connection/unlock/servers/UnlockCast.h
         src/handler/KeyScanner.h
         src/handler/KeyScanner.cpp
         src/handler/UnlockHandler.h

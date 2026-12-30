@@ -74,6 +74,14 @@
     <string name="macro_editor_keys_label">Touches (au moins une)</string>
     <string name="macro_editor_dialog_add">Ajouter</string>
 
+    <string name="pc_install_title">Installer BioKey sur un PC</string>
+    <string name="pc_install_step_open">1. Sur le PC, ouvrez cette adresse</string>
+    <string name="pc_install_page_hint">La page propose le fichier pour Windows, Linux ou Mac.</string>
+    <string name="pc_install_send">Envoyer le lien</string>
+    <string name="pc_install_copy">Copier le lien</string>
+    <string name="pc_install_copied">Lien copié</string>
+    <string name="pc_install_step_pair">2. Une fois BioKey installé</string>
+    <string name="pc_install_pair_hint">Dans BioKey sur le PC, installez le module de service, puis choisissez « Appairer un appareil ».</string>
     <string name="pairing_scan_title">Appairer un PC</string>
     <string name="pairing_scan_instructions">Scannez le QR code d\'appairage affiché par BioKey sur votre ordinateur.</string>
     <string name="pairing_scan_button">Scanner le QR d\'appairage</string>

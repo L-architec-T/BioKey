@@ -42,6 +42,7 @@ import org.pcbu.libreclient.pairing.PairingRepository
 fun PairingScanScreen(
     pairingRepository: PairingRepository,
     onPaired: () -> Unit,
+    onInstallPc: () -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -111,6 +112,12 @@ fun PairingScanScreen(
             if (status.isNotEmpty()) {
                 Text(status, modifier = Modifier.padding(top = 16.dp))
             }
+
+            PillButton(
+                onClick = onInstallPc,
+                modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                text = stringResource(R.string.pc_install_title),
+            )
         }
     }
 }

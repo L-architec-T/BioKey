@@ -12,6 +12,8 @@
 #endif
 
 constexpr int MAX_CLIENTS = 10;
+// The phone reports every 2 s while its user is being asked: a few lost packets are tolerated.
+constexpr int64_t CAST_SILENCE_MS = 10000;
 
 TCPUnlockServer::TCPUnlockServer() : BaseUnlockConnection() {
   m_ServerSocket = SOCKET_INVALID;
@@ -28,10 +30,40 @@ bool TCPUnlockServer::Start() {
   WSA_STARTUP
   m_IsRunning = true;
   m_AcceptThread = std::thread(&TCPUnlockServer::AcceptThread, this);
+
+  UnlockCast::Callbacks callbacks{};
+  callbacks.onWaiting = [this]() { m_CastLastSeen = Utils::GetCurrentTimeMs(); };
+  callbacks.onAnswer = [this](const PairedDevice &device, const std::string &error, const std::string &passwordKey) {
+    OnCastAnswer(device, error, passwordKey);
+  };
+  m_Cast = std::make_unique<UnlockCast>(m_AuthUser, m_AuthProgram, m_UnlockToken, AppSettings::Get().unlockServerPort, callbacks);
+  m_Cast->Start();
   return true;
 }
 
+bool TCPUnlockServer::HasClient() const {
+  return m_HasConnection || Utils::GetCurrentTimeMs() - m_CastLastSeen < CAST_SILENCE_MS;
+}
+
+void TCPUnlockServer::OnCastAnswer(const PairedDevice &device, const std::string &error, const std::string &passwordKey) {
+  std::unique_lock lock(m_StateMutex);
+  if(m_UnlockState != UnlockState::UNKNOWN)
+    return;
+  spdlog::info("Answer received by broadcast.");
+  m_PairedDevice = device;
+  if(!error.empty()) {
+    spdlog::error("Error in broadcast response: {}", error);
+    m_UnlockState = GetResponseErrorState(error);
+    return;
+  }
+  m_ResponseData.unlockToken = m_UnlockToken;
+  m_ResponseData.passwordKey = passwordKey;
+  // Last: the waiting thread reads everything above as soon as this changes.
+  m_UnlockState = UnlockState::SUCCESS;
+}
+
 void TCPUnlockServer::Stop() {
+  m_Cast.reset();
   SOCKET_CLOSE(m_ServerSocket);
   if(m_AcceptThread.joinable())
     m_AcceptThread.join();

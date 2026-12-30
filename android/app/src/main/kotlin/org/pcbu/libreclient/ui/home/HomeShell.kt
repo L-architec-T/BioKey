@@ -52,6 +52,7 @@ fun HomeShell(
     preferencesStore: PreferencesStore,
     onDeviceClick: (String) -> Unit,
     onAddDeviceClick: () -> Unit,
+    onInstallPcClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val tabs = listOf(
@@ -106,6 +107,7 @@ fun HomeShell(
                     preferencesStore = preferencesStore,
                     onDeviceClick = onDeviceClick,
                     onAddDeviceClick = onAddDeviceClick,
+                    onInstallPcClick = onInstallPcClick,
                     modifier = content,
                 )
                 else -> SettingsScreen(preferencesStore = preferencesStore, modifier = content)

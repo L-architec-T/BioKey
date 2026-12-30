@@ -150,6 +150,22 @@ bool BaseUnlockConnection::SendUnlockRequest(SOCKET socket) {
   return true;
 }
 
+UnlockState BaseUnlockConnection::GetResponseErrorState(const std::string &error) {
+  if(error == "CANCEL")
+    return UnlockState::CANCELED;
+  if(error == "NOT_PAIRED")
+    return UnlockState::NOT_PAIRED_ERROR;
+  if(error == "APP_ERROR")
+    return UnlockState::APP_ERROR;
+  if(error == "TIME_ERROR")
+    return UnlockState::TIME_ERROR;
+  if(error == "DATA_ERROR")
+    return UnlockState::DATA_ERROR;
+  if(error == "PROTOCOL_ERROR")
+    return UnlockState::PROTOCOL_ERROR;
+  return UnlockState::UNK_ERROR;
+}
+
 void BaseUnlockConnection::OnResponseReceived(const Packet &packet) {
   auto respStr = std::string(packet.data.begin(), packet.data.end());
   auto responsePacket = PacketUnlockResponse::FromJson(respStr);
@@ -162,21 +178,7 @@ void BaseUnlockConnection::OnResponseReceived(const Packet &packet) {
   auto error = responsePacket.value().error;
   if(!error.empty()) {
     spdlog::error("Error in response packet: {}", error);
-    if(error == "CANCEL") {
-      m_UnlockState = UnlockState::CANCELED;
-    } else if(error == "NOT_PAIRED") {
-      m_UnlockState = UnlockState::NOT_PAIRED_ERROR;
-    } else if(error == "APP_ERROR") {
-      m_UnlockState = UnlockState::APP_ERROR;
-    } else if(error == "TIME_ERROR") {
-      m_UnlockState = UnlockState::TIME_ERROR;
-    } else if(error == "DATA_ERROR") {
-      m_UnlockState = UnlockState::DATA_ERROR;
-    } else if(error == "PROTOCOL_ERROR") {
-      m_UnlockState = UnlockState::PROTOCOL_ERROR;
-    } else {
-      m_UnlockState = UnlockState::UNK_ERROR;
-    }
+    m_UnlockState = GetResponseErrorState(error);
     return;
   }
 

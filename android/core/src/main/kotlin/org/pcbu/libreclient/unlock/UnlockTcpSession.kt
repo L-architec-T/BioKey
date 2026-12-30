@@ -41,9 +41,9 @@ sealed class UnlockSessionError(message: String, cause: Throwable? = null) : Exc
 class UnlockTcpSession private constructor(
     private val socket: Socket,
     private val encKey: String,
-) : AutoCloseable {
+) : UnlockSession {
 
-    fun readChallenge(): UnlockChallenge {
+    override fun readChallenge(): UnlockChallenge {
         val packet = try {
             PacketFraming.readPacket(socket.getInputStream())
         } catch (e: PacketReadError) {
@@ -79,7 +79,7 @@ class UnlockTcpSession private constructor(
         )
     }
 
-    fun respondSuccess(unlockToken: String, passwordKey: String) {
+    override fun respondSuccess(unlockToken: String, passwordKey: String) {
         val data = UnlockResponseData(unlockToken = unlockToken, passwordKey = passwordKey)
         val dataJson = PcbuJson.encodeToString(UnlockResponseData.serializer(), data)
         val encrypted = try {
@@ -90,7 +90,7 @@ class UnlockTcpSession private constructor(
         writeResponse(UnlockResponse(error = "", encData = HexCodec.encode(encrypted)))
     }
 
-    fun respondError(errorCode: String) {
+    override fun respondError(errorCode: String) {
         writeResponse(UnlockResponse(error = errorCode, encData = ""))
     }
 
@@ -103,11 +103,6 @@ class UnlockTcpSession private constructor(
         }
     }
 
-    /** TEMP diagnostic (2026-08-22): unread bytes still sitting in the receive buffer at
-     * close() time make Linux send an RST instead of a clean FIN — which can drop not-yet-
-     * acked outgoing data (e.g. a response [close] wrote moments earlier) along with it. */
-    fun pendingBytesAvailable(): Int = socket.getInputStream().available()
-
     override fun close() {
         socket.close()
     }
@@ -117,10 +112,10 @@ class UnlockTcpSession private constructor(
         /** Comfortably longer than the 120s crypto anti-replay window, to outlast a slow biometric prompt. */
         const val READ_TIMEOUT_MS = 130_000
 
-        fun connect(ip: String, port: Int, deviceId: String, encKey: String): UnlockTcpSession {
+        fun connect(ip: String, port: Int, deviceId: String, encKey: String, timeoutMs: Int = CONNECT_TIMEOUT_MS): UnlockTcpSession {
             val socket = try {
                 Socket().apply {
-                    connect(InetSocketAddress(ip, port), CONNECT_TIMEOUT_MS)
+                    connect(InetSocketAddress(ip, port), timeoutMs)
                     soTimeout = READ_TIMEOUT_MS
                     // pcbu-desktop's own TCPUnlockServer sets this on its side (TCP_NODELAY);
                     // without it here too, Nagle's algorithm can hold back this session's final
